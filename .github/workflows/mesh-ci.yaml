@@ -31,3 +31,8 @@ jobs:
     - name: Helm lint golden path
       if: hashFiles('golden-path/ci-values.yaml') != ''
       run: helm lint golden-path/service-template -f golden-path/ci-values.yaml
+    - name: promtool check rules
+      run: |
+        curl -sfL -o /tmp/prom.tgz https://github.com/prometheus/prometheus/releases/download/v3.0.0/prometheus-3.0.0.linux-amd64.tar.gz
+        tar -xzf /tmp/prom.tgz -C /tmp prometheus-3.0.0.linux-amd64/promtool
+        /tmp/prometheus-3.0.0.linux-amd64/promtool check rules slo/recording_rules.yml slo/alerting_rules.yml

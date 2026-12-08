@@ -1,0 +1,22 @@
+groups:
+- name: slo-helloworld-burn
+  rules:
+  # SLO: 99.9% of requests succeed (error budget 0.001).
+  - alert: HelloworldErrorBudgetFastBurn
+    expr: sli:helloworld:error_ratio:rate1h > (14.4 * 0.001) and sli:helloworld:error_ratio:rate5m > (14.4 * 0.001)
+    for: 2m
+    labels:
+      severity: page
+      slo: helloworld-availability
+    annotations:
+      summary: "helloworld is burning its 30-day error budget 14.4x too fast"
+      runbook: "docs/runbook-helloworld.md#fast-burn"
+  - alert: HelloworldErrorBudgetSlowBurn
+    expr: sli:helloworld:error_ratio:rate6h > (6 * 0.001) and sli:helloworld:error_ratio:rate30m > (6 * 0.001)
+    for: 15m
+    labels:
+      severity: ticket
+      slo: helloworld-availability
+    annotations:
+      summary: "helloworld is burning its error budget 6x too fast"
+      runbook: "docs/runbook-helloworld.md#slow-burn"
