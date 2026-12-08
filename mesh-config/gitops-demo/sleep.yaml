@@ -22,7 +22,7 @@ spec:
       serviceAccountName: sleep
       containers:
       - name: sleep
-        image: curlimages/curl
+        image: docker.io/curlimages/curl:8.10.1
         command: ["/bin/sleep", "infinity"]
         resources:
           requests:
