@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+  namespace: gitops-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loadgen
+  template:
+    metadata:
+      labels:
+        app: loadgen
+    spec:
+      serviceAccountName: sleep
+      containers:
+      - name: loadgen
+        image: docker.io/curlimages/curl:8.10.1
+        command: ["/bin/sh", "-c"]
+        args: ["while true; do curl -s -o /dev/null -m 2 helloworld:5000/hello; sleep 0.2; done"]
+        resources:
+          requests:
+            cpu: 20m
+            memory: 32Mi
