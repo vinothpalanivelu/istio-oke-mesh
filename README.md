@@ -30,3 +30,27 @@ Waypoint-based HTTP routing in ambient mode did not take effect on this cluster 
 ## Policy checks
 `bash scripts/policy-check.sh mesh-config` rejects PERMISSIVE or DISABLE mTLS, wildcard principals and
 namespaces without a mesh label.
+
+## Architecture
+```mermaid
+flowchart LR
+  GH["GitHub repo + mesh-ci"] --> ARGO
+  subgraph VCN["One OCI VCN 10.0.0.0/16, shared root CA"]
+    subgraph P["primary: OKE, sidecar mode, network1"]
+      IP["istiod"]
+      APPS1["gitops-demo, Bookinfo, helloworld v1"]
+      ARGO["ArgoCD"]
+      OBS["Prometheus, Grafana, Kiali, Jaeger, Loki"]
+      EW1["east-west gateway :15443"]
+    end
+    subgraph S["secondary: OKE, ambient mode, network2"]
+      IS["istiod"]
+      APPS2["helloworld v2, ambient-demo"]
+      ZT["istio-cni + ztunnel (HBONE)"]
+      EW2["east-west gateway :15443"]
+    end
+  end
+  EW1 <-->|"cross-network mTLS"| EW2
+  IP -.->|"remote secret"| IS
+  IS -.->|"remote secret"| IP
+```
