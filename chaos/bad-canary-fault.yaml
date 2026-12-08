@@ -1,0 +1,17 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: helloworld-chaos
+  namespace: gitops-demo
+spec:
+  hosts:
+  - helloworld
+  http:
+  - fault:
+      abort:
+        percentage:
+          value: 50
+        httpStatus: 503
+    route:
+    - destination:
+        host: helloworld
