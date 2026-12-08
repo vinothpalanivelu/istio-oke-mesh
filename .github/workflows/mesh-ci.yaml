@@ -1,0 +1,33 @@
+name: mesh-ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: YAML syntax
+      run: |
+        python3 - <<'PY'
+        import glob, sys, yaml
+        bad = 0
+        for f in glob.glob("mesh-config/**/*.y*ml", recursive=True) + glob.glob("argocd/*.y*ml"):
+            try:
+                list(yaml.safe_load_all(open(f)))
+            except Exception as e:
+                print("BAD", f, e); bad = 1
+        sys.exit(bad)
+        PY
+    - name: Policy guardrails
+      run: bash scripts/policy-check.sh mesh-config
+    - name: Install istioctl
+      run: |
+        curl -sL https://istio.io/downloadIstio | ISTIO_VERSION=1.31.0 sh -
+        echo "$PWD/istio-1.31.0/bin" >> "$GITHUB_PATH"
+    - name: istioctl analyze (offline)
+      run: istioctl analyze --use-kube=false --failure-threshold Warning mesh-config
+    - name: Helm lint golden path
+      if: hashFiles('golden-path/ci-values.yaml') != ''
+      run: helm lint golden-path/service-template -f golden-path/ci-values.yaml

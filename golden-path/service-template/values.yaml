@@ -1,0 +1,72 @@
+# ── Golden path required fields ──────────────────────────────
+serviceName: my-service
+team: platform-team              # REQUIRED — ownership label, alert routing
+
+mesh:
+  allowedCallers: []             # list of "ns/sa" principals allowed to call this service; empty = nothing external allowed
+  mtls: STRICT
+
+# ── Standard Helm scaffold fields (kept for template compatibility) ──
+replicaCount: 2
+
+image:
+  repository: my-registry/my-service
+  pullPolicy: IfNotPresent
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: http
+
+autoscaling:
+  enabled: false
+
+volumes: []
+volumeMounts: []
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+httpRoute:
+  enabled: false
