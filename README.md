@@ -54,3 +54,7 @@ flowchart LR
   IP -.->|"remote secret"| IS
   IS -.->|"remote secret"| IP
 ```
+
+## Screenshots
+![Kiali topology with mTLS](docs/img/kiali-topology.png)
+![Grafana service dashboard](docs/img/grafana-mesh.png)
